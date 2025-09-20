@@ -1,0 +1,236 @@
+--[[
+    Poop HUB v0.4 (расширенный пример интерфейса)
+    - Стиль: тёмная тема, закругления, плавные вкладки, тумблеры, поиск, закрытие
+    - Вкладки: Line, Aura, Player, Misc, Loop Player
+    - Много функций, легко добавлять новые!
+]]
+
+local Tabs = {
+    Line = {
+        {name="Crazy Line speedup", callback=function(state) print("Crazy Line speedup",state) end},
+        {name="Line attck Train", callback=function(state) print("Line attck Train",state) end},
+        {name="RGB", callback=function(state) print("RGB",state) end},
+        {name="invisLine", callback=function(state) print("invisLine",state) end},
+        {name="Auto Line Fling", callback=function(state) print("Auto Line Fling",state) end},
+        {name="Line Teleport", callback=function(state) print("Line Teleport",state) end},
+    },
+    Aura = {
+        {name="Aura Attack", callback=function(state) print("Aura Attack",state) end},
+        {name="Aura RGB", callback=function(state) print("Aura RGB",state) end},
+        {name="Aura Spin", callback=function(state) print("Aura Spin",state) end},
+        {name="Aura Anti", callback=function(state) print("Aura Anti",state) end},
+    },
+    Player = {
+        {name="WalkSpeed Boost", callback=function(state)
+            local p=game.Players.LocalPlayer
+            if p and p.Character and p.Character:FindFirstChildOfClass("Humanoid") then
+                p.Character:FindFirstChildOfClass("Humanoid").WalkSpeed = state and 80 or 16
+            end
+        end},
+        {name="JumpPower Boost", callback=function(state)
+            local p=game.Players.LocalPlayer
+            if p and p.Character and p.Character:FindFirstChildOfClass("Humanoid") then
+                p.Character:FindFirstChildOfClass("Humanoid").JumpPower = state and 120 or 50
+            end
+        end},
+        {name="NoClip", callback=function(state)
+            local p=game.Players.LocalPlayer
+            if p and p.Character then
+                for _,part in pairs(p.Character:GetChildren()) do
+                    if part:IsA("BasePart") then part.CanCollide = not state end
+                end
+            end
+        end},
+        {name="Fly", callback=function(state) print("Fly",state) end},
+        {name="Infinite Jump", callback=function(state) print("Infinite Jump",state) end},
+    },
+    Misc = {
+        {name="Anti Lag", callback=function(state) print("Anti Lag",state) end},
+        {name="Water Walk", callback=function(state) print("Water Walk",state) end},
+        {name="Anti Void", callback=function(state) print("Anti Void",state) end},
+        {name="AntiFire All", callback=function(state) print("AntiFire All",state) end},
+        {name="Anti Grab", callback=function(state) print("Anti Grab",state) end},
+        {name="Anti Ragdoll", callback=function(state) print("Anti Ragdoll",state) end},
+    },
+    ["Loop Player"] = {
+        {name="Loop Fling", callback=function(state) print("Loop Fling",state) end},
+        {name="Loop Kill", callback=function(state) print("Loop Kill",state) end},
+        {name="Loop Grab", callback=function(state) print("Loop Grab",state) end},
+        {name="Loop Teleport", callback=function(state) print("Loop Teleport",state) end},
+    }
+}
+
+local function createToggle(parent, name, posY, callback)
+    local frame = Instance.new("Frame", parent)
+    frame.Size = UDim2.new(1,-20,0,32)
+    frame.Position = UDim2.new(0,10,0,posY)
+    frame.BackgroundTransparency = 1
+
+    local label = Instance.new("TextLabel", frame)
+    label.Size = UDim2.new(0.70,0,1,0)
+    label.Position = UDim2.new(0,0,0,0)
+    label.Text = name
+    label.TextColor3 = Color3.fromRGB(220,220,220)
+    label.Font = Enum.Font.GothamSemibold
+    label.TextSize = 18
+    label.BackgroundTransparency = 1
+    label.TextXAlignment = Enum.TextXAlignment.Left
+
+    local toggle = Instance.new("TextButton", frame)
+    toggle.Size = UDim2.new(0.25,0,0.7,0)
+    toggle.Position = UDim2.new(0.73,0,0.15,0)
+    toggle.BackgroundColor3 = Color3.fromRGB(45,45,45)
+    toggle.Text = ""
+    toggle.BorderSizePixel = 0
+    toggle.AutoButtonColor = true
+    toggle.Name = "Toggle"
+    toggle.TextTransparency = 1
+
+    local circle = Instance.new("Frame", toggle)
+    circle.Size = UDim2.new(0.5, 0, 0.8, 0)
+    circle.Position = UDim2.new(0.25, 0, 0.1, 0)
+    circle.BackgroundColor3 = Color3.fromRGB(120,120,120)
+    circle.BorderSizePixel = 0
+    circle.Name = "Circle"
+    local corner = Instance.new("UICorner", circle)
+    corner.CornerRadius = UDim.new(1,0)
+
+    local toggled = false
+    toggle.MouseButton1Click:Connect(function()
+        toggled = not toggled
+        circle.BackgroundColor3 = toggled and Color3.fromRGB(35,180,35) or Color3.fromRGB(120,120,120)
+        if callback then callback(toggled) end
+    end)
+    return frame
+end
+
+local ScreenGui = Instance.new("ScreenGui")
+ScreenGui.Name = "PoopHubGui"
+ScreenGui.Parent = game.CoreGui
+
+local MainFrame = Instance.new("Frame", ScreenGui)
+MainFrame.Size = UDim2.new(0,430,0,500)
+MainFrame.Position = UDim2.new(0.5,-215,0.23,0)
+MainFrame.BackgroundColor3 = Color3.fromRGB(26,26,26)
+MainFrame.BorderSizePixel = 0
+MainFrame.Active = true
+MainFrame.Draggable = true
+MainFrame.Name = "MainFrame"
+MainFrame.ZIndex = 10
+local MainCorner = Instance.new("UICorner", MainFrame)
+MainCorner.CornerRadius = UDim.new(0,14)
+
+local title = Instance.new("TextLabel", MainFrame)
+title.Size = UDim2.new(1, 0, 0, 42)
+title.Position = UDim2.new(0, 0, 0, 0)
+title.BackgroundTransparency = 1
+title.Text = "Poop HUB v0.4"
+title.TextColor3 = Color3.fromRGB(230,230,230)
+title.Font = Enum.Font.GothamBold
+title.TextSize = 25
+
+local TabBar = Instance.new("Frame", MainFrame)
+TabBar.Size = UDim2.new(1,-20,0,44)
+TabBar.Position = UDim2.new(0,10,0,48)
+TabBar.BackgroundTransparency = 1
+
+local TabFrames = {}
+local TabButtons = {}
+local tabNames = {}
+
+local function showTab(tabName)
+    for name, frame in pairs(TabFrames) do
+        frame.Visible = (name == tabName)
+        TabButtons[name].BackgroundColor3 = (name == tabName) and Color3.fromRGB(45,45,45) or Color3.fromRGB(34,34,34)
+        TabButtons[name].TextColor3 = (name == tabName) and Color3.fromRGB(200,200,200) or Color3.fromRGB(140,140,140)
+    end
+end
+
+-- Создание вкладок и кнопок вкладок
+local tabPos = 0
+for tab,funcs in pairs(Tabs) do
+    table.insert(tabNames, tab)
+    local btn = Instance.new("TextButton", TabBar)
+    btn.Size = UDim2.new(0,80,1,-8)
+    btn.Position = UDim2.new(0,tabPos,0,4)
+    btn.BackgroundColor3 = Color3.fromRGB(34,34,34)
+    btn.TextColor3 = Color3.fromRGB(140,140,140)
+    btn.Font = Enum.Font.GothamSemibold
+    btn.TextSize = 18
+    btn.Text = tab
+    btn.BorderSizePixel = 0
+    btn.Name = tab.."TabBtn"
+    local corner = Instance.new("UICorner", btn)
+    corner.CornerRadius = UDim.new(0,8)
+    btn.MouseButton1Click:Connect(function() showTab(tab) end)
+    TabButtons[tab] = btn
+
+    local tabFrame = Instance.new("Frame", MainFrame)
+    tabFrame.Size = UDim2.new(1,-20,1,-100)
+    tabFrame.Position = UDim2.new(0,10,0,90)
+    tabFrame.BackgroundColor3 = Color3.fromRGB(30,30,30)
+    tabFrame.BorderSizePixel = 0
+    tabFrame.Visible = false
+    local fcorner = Instance.new("UICorner", tabFrame)
+    fcorner.CornerRadius = UDim.new(0,9)
+    TabFrames[tab] = tabFrame
+
+    -- Добавление функций во вкладку
+    for i,func in ipairs(funcs) do
+        createToggle(tabFrame, func.name, 10+(i-1)*38, func.callback)
+    end
+
+    tabPos = tabPos + 85
+end
+
+showTab(tabNames[1]) -- начальная вкладка
+
+-- Кнопка закрытия
+local closeBtn = Instance.new("TextButton", MainFrame)
+closeBtn.Size = UDim2.new(0,36,0,36)
+closeBtn.Position = UDim2.new(1,-44,0,6)
+closeBtn.BackgroundColor3 = Color3.fromRGB(40,40,40)
+closeBtn.Text = "✕"
+closeBtn.TextColor3 = Color3.fromRGB(180,80,80)
+closeBtn.Font = Enum.Font.GothamBold
+closeBtn.TextSize = 24
+closeBtn.BorderSizePixel = 0
+local closeCorner = Instance.new("UICorner", closeBtn)
+closeCorner.CornerRadius = UDim.new(1,0)
+closeBtn.MouseButton1Click:Connect(function() ScreenGui:Destroy() end)
+
+-- Поиск по функциям (фильтрация)
+local searchBox = Instance.new("TextBox", MainFrame)
+searchBox.Size = UDim2.new(0.6,0,0,36)
+searchBox.Position = UDim2.new(0,16,0,48)
+searchBox.BackgroundColor3 = Color3.fromRGB(36,36,36)
+searchBox.TextColor3 = Color3.fromRGB(220,220,220)
+searchBox.PlaceholderText = "Search function..."
+searchBox.Font = Enum.Font.Gotham
+searchBox.TextSize = 17
+searchBox.BorderSizePixel = 0
+local searchCorner = Instance.new("UICorner", searchBox)
+searchCorner.CornerRadius = UDim.new(1,0)
+
+searchBox.Focused:Connect(function()
+    searchBox.BackgroundColor3 = Color3.fromRGB(45,45,45)
+end)
+searchBox.FocusLost:Connect(function()
+    searchBox.BackgroundColor3 = Color3.fromRGB(36,36,36)
+end)
+
+searchBox:GetPropertyChangedSignal("Text"):Connect(function()
+    local txt = string.lower(searchBox.Text)
+    for tab,frame in pairs(TabFrames) do
+        if frame.Visible then
+            for _,child in pairs(frame:GetChildren()) do
+                if child:IsA("Frame") and child:FindFirstChildOfClass("TextLabel") then
+                    local label = child:FindFirstChildOfClass("TextLabel")
+                    child.Visible = string.find(string.lower(label.Text), txt or "") ~= nil
+                end
+            end
+        end
+    end
+end)
+
+print("Advanced Poop HUB GUI loaded!")
